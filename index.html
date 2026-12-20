@@ -49,6 +49,14 @@
       <p class="rare-hint">× で閉じるとゲームが始まります</p>
     </div>
   </section>
+  <!-- スマホ・タブレットで名前を入れるとき専用の入力欄（画面の上に出すので、キーボードで画面がずれない） -->
+  <div id="nameSheet" class="name-sheet" hidden>
+    <div class="name-sheet-box" role="dialog" aria-modal="true" aria-label="名前の入力">
+      <p class="name-sheet-t">名前（なくてもOK）</p>
+      <input id="nameInput" class="name-sheet-in" type="text" maxlength="20" placeholder="名前を入力" autocomplete="nickname" enterkeyhint="done">
+      <button id="nameOk" class="btn name-sheet-ok" type="button">OK</button>
+    </div>
+  </div>
   <section id="a2hs" class="screen rare-modal" hidden>
     <div class="card rare-card a2hs-card" role="dialog" aria-modal="true" aria-labelledby="a2hsTitle">
       <button id="a2hsClose" class="rare-close" aria-label="閉じる"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
