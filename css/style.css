@@ -501,3 +501,13 @@ body.scaring .hud-bottom, body.scaring .hud-top, body.scaring .toast, body.scari
 .a2hs-steps { margin: 0 0 4px; padding-left: 1.4em; text-align: left; font-size: 14.5px; line-height: 1.7; font-weight: 700; }
 .a2hs-steps b { color: var(--red, #c8283a); }
 .a2hs-share { display: inline-block; width: 1.2em; height: 1.2em; vertical-align: -.2em; }
+
+/* ボタンの中の記号は絵（SVG）にして、どの機種でもまん中に来るように */
+.pad-btn, .icon-btn { display: inline-grid; place-items: center; padding: 0; line-height: 0; }
+.pad-btn .ico { width: 1.05em; height: 1.05em; display: block; }
+.icon-btn .ico { width: 1.15em; height: 1.15em; display: block; color: #3a2a22; }
+.icon-btn .ico-slash { display: none; }
+.icon-btn.off { text-decoration: none; }
+.icon-btn.off .ico-slash { display: inline; }
+.rare-close { display: inline-grid; place-items: center; padding: 0; line-height: 0; }
+.rare-close .ico { width: 52%; height: 52%; display: block; }
