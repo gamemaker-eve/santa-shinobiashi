@@ -503,11 +503,14 @@ body.scaring .hud-bottom, body.scaring .hud-top, body.scaring .toast, body.scari
 .a2hs-share { display: inline-block; width: 1.2em; height: 1.2em; vertical-align: -.2em; }
 
 /* ボタンの中の記号は絵（SVG）にして、どの機種でもまん中に来るように */
-.pad-btn, .icon-btn { display: inline-grid; place-items: center; padding: 0; line-height: 0; }
-.pad-btn .ico { width: 1.05em; height: 1.05em; display: block; }
-.icon-btn .ico { width: 1.15em; height: 1.15em; display: block; color: #3a2a22; }
+.pad-btn, .icon-btn { display: inline-grid; place-items: center; padding: 0; line-height: 1; }
+.pad-btn .ico { width: 34px; height: 34px; display: block; flex: none; }
+.icon-btn .ico { width: 22px; height: 22px; display: block; flex: none; color: #3a2a22; }
 .icon-btn .ico-slash { display: none; }
 .icon-btn.off { text-decoration: none; }
 .icon-btn.off .ico-slash { display: inline; }
-.rare-close { display: inline-grid; place-items: center; padding: 0; line-height: 0; }
-.rare-close .ico { width: 52%; height: 52%; display: block; }
+.rare-close { display: inline-grid; place-items: center; padding: 0; line-height: 1; }
+.rare-close .ico { width: 20px; height: 20px; display: block; flex: none; }
+/* iPhone の Safari では「em」や「%」の大きさが正しく効かないことがあるので、ボタンの大きさから px で決める */
+@media (orientation: landscape) and (max-height: 520px) { .pad-btn .ico { width: 28px; height: 28px; } }
+@media (orientation: portrait) { .pad-btn .ico { width: calc(var(--pb) * .44); height: calc(var(--pb) * .44); } }
