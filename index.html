@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>サンタのしのびあし</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" content="#05060c">
+  <meta name="description" content="子どもを起こさずにプレゼントを届ける、ペーパークラフト風クリスマス・ステルスゲーム">
+  <!-- タブのアイコン（ファビコン）・ホーム画面に追加したときのアイコン -->
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="しのびあし">
+  <!-- 共有したときの表示（Teams・LINE・X など） -->
+  <!-- ★ GitHub Pages の公開URLが決まったら、og:image と og:url を https:// から始まるURLに書きかえる -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="サンタのしのびあし">
+  <meta property="og:title" content="サンタのしのびあし">
+  <meta property="og:description" content="子どもを起こさずに、そ〜っとプレゼントを届けよう。紙の切り絵風クリスマス・しのび足ゲーム">
+  <meta property="og:image" content="ogp.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="夜の子ども部屋を、袋をかついだサンタがしのび足で歩いているイラスト">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="gl"></div>
+  <div id="vignette"></div>
+  <div id="bubbles"></div>
+  <!-- レアのお知らせ（×で閉じるとゲーム開始） -->
+  <section id="rareModal" class="screen rare-modal" hidden>
+    <div class="card rare-card" role="dialog" aria-modal="true" aria-labelledby="rareLabel">
+      <button id="rareClose" class="rare-close" aria-label="閉じる">×</button>
+      <div id="rareIcon" class="rare-icon"></div>
+      <p id="rareLabel" class="rare-label"></p>
+      <p id="rareOdds" class="rare-odds"></p>
+      <p id="rareName" class="rare-name"></p>
+      <p class="rare-hint">× で閉じるとゲームが始まります</p>
+    </div>
+  </section>
+  <section id="a2hs" class="screen rare-modal" hidden>
+    <div class="card rare-card a2hs-card" role="dialog" aria-modal="true" aria-labelledby="a2hsTitle">
+      <button id="a2hsClose" class="rare-close" aria-label="閉じる">×</button>
+      <div class="rare-icon"><img src="icons/icon-192.png" alt="" class="a2hs-icon"></div>
+      <p id="a2hsTitle" class="rare-label">ホーム画面に追加</p>
+      <p class="a2hs-lead">アプリみたいに、ホーム画面からすぐ遊べるようになります。</p>
+      <ol id="a2hsSteps" class="a2hs-steps"></ol>
+    </div>
+  </section>
+  <section id="infIntro" class="screen rare-modal inf-intro" hidden>
+    <div class="card rare-card inf-card" role="dialog" aria-modal="true" aria-labelledby="infIntroTitle">
+      <button id="infIntroClose" class="rare-close" aria-label="閉じる">×</button>
+      <div class="rare-icon">🎁</div>
+      <p id="infIntroTitle" class="rare-label">∞サンタ</p>
+      <p class="rare-odds">エンドレスモード</p>
+      <ul class="inf-rules">
+        <li>今夜はおうちが<b>終わりません</b>。1件届けたら、すぐ次のおうちへ。</li>
+        <li>だれかが起きたら、その時点で<b>おしまい</b>。</li>
+        <li>件数が進むほど、子どもが<b>少しずつ起きやすく</b>なります。</li>
+        <li>目標は、<b>何件のおうちにプレゼントを届けられるか</b>！</li>
+      </ul>
+      <p id="infIntroBest" class="inf-best"></p>
+      <p class="rare-hint">× で閉じるとゲームが始まります</p>
+    </div>
+  </section>
+  <div id="topNotice" class="top-notice" aria-live="polite"></div>
+  <div id="whisper" class="whisper" hidden><i>Merry Christmas…</i></div>
+
+  <!-- ① 人間かどうかの確認 -->
+  <section id="captcha" class="screen">
+    <div class="cap-box">
+      <p class="cap-head">続行する前に、確認をお願いします</p>
+      <p class="cap-note">※ サンタは存在します。</p>
+      <div class="cap-row">
+        <button id="capCheck" class="cap-check" role="checkbox" aria-checked="false" aria-label="善良な人間です">
+          <span class="cap-spin"></span>
+          <svg class="cap-tick" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>
+        </button>
+        <label for="capCheck" class="cap-label">善良な人間です</label>
+        <div class="cap-logo">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20 4v32M6 12l28 16M34 12L6 28"/><path d="M16 7l4 4 4-4M16 33l4-4 4 4"/></g></svg>
+          <b>SantaCHA</b>
+          <small>プライバシー・規約</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ② タイトル -->
+  <section id="title" class="screen" hidden>
+    <div class="title-wrap">
+      <div class="title-head">
+        <p class="title-kicker">Silent Night Delivery</p>
+        <h1 class="logo"><span>サンタの</span><span class="logo-big">しのびあし</span></h1>
+        <p class="title-sub">子どもを起こさずに、プレゼントをとどけよう。</p>
+      </div>
+      <div class="title-btns">
+        <button id="btnPlay" class="btn btn-primary">▶ PLAY</button>
+        <button id="btnHow" class="btn btn-ghost">遊び方</button>
+        <button id="btnInf" class="btn btn-inf locked">？？？</button>
+        <button id="btnA2hs" class="a2hs-link" type="button">＋ ホーム画面に追加</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ③ 遊び方 -->
+  <section id="howto" class="screen" hidden>
+    <div class="card how-card">
+      <h2>遊び方</h2>
+      <ol class="how-list">
+        <li><b>＜ ＞</b> で移動。<b>「しのび足」</b>で静かに歩ける（ふつうに歩くと<em>鈴</em>が鳴る）。</li>
+        <li><span class="tag tag-q">・・・？</span> が出たら<b>ピタッと止まる</b>。動くと見つかる！</li>
+        <li><span class="tag tag-s">もぞもぞ…</span> は起きる合図。物かげで<b>「隠れる」</b>！</li>
+        <li><span class="tag tag-q">ヘ…ヘ…</span> くしゃみはゲージが<b>緑</b>のときに「こらえる」！</li>
+        <li>ドアとプレゼントは<b>長押し</b>。おもちゃは<b>「またぐ」</b>。犬やネコにも注意。</li>
+      </ol>
+      <p class="keys">キーボード：<kbd>←</kbd><kbd>→</kbd> 移動　<kbd>Shift</kbd> しのび足（押している間）　<kbd>Space</kbd> アクション・こらえる　<kbd>↓</kbd> 隠れる</p>
+      <button id="btnHowBack" class="btn btn-primary">わかった！</button>
+    </div>
+  </section>
+
+  <!-- ④ ゲーム中 HUD -->
+  <section id="hud" class="screen hud" hidden>
+    <div class="hud-top">
+      <div class="hud-stage"><span id="hudStageNo">1/2</span><b id="hudStage">こども部屋の前</b><small id="hudGoal"></small></div>
+      <div class="hud-right"><span id="hudTime" class="hud-time">0:00</span><button id="btnMute" class="icon-btn" aria-label="音のオン・オフ">♪</button></div>
+    </div>
+    <div id="toast" class="toast"></div>
+    <div id="sneeze" class="sneeze" hidden>
+      <p class="sneeze-t">ヘ…ヘ…<small>くしゃみが出そう！</small></p>
+      <div class="sneeze-bar"><div id="sneezeZone" class="sneeze-zone"></div><div id="sneezeMark" class="sneeze-mark"></div></div>
+      <button id="btnStifle" class="btn btn-primary sneeze-btn">こらえる！</button>
+    </div>
+    <div class="hud-bottom">
+      <div class="pad">
+        <button id="btnLeft" class="pad-btn" aria-label="左へ">＜</button>
+        <button id="btnRight" class="pad-btn" aria-label="右へ">＞</button>
+      </div>
+      <div class="acts">
+        <button id="btnSneak" class="act-btn act-sneak" hidden>しのび足</button>
+        <button id="btnHide" class="act-btn act-hide" hidden>隠れる</button>
+        <button id="btnAct" class="act-btn act-main" hidden>
+          <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/></svg>
+          <span id="actLabel"></span><small id="actSub"></small>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑤ リザルト -->
+  <section id="result" class="screen" hidden>
+    <div class="card res-card">
+      <div id="resBadge" class="res-badge">MISSION CLEAR</div>
+      <div id="resOdds" class="res-odds" hidden>100分の1の確率</div>
+      <i class="res-sparkles" aria-hidden="true"></i>
+      <img id="resImg" class="res-img" alt="">
+      <h2 id="resTitle"></h2>
+      <p id="resSub" class="res-sub"></p>
+      <div id="resStats" class="res-stats"></div>
+      <div class="res-btns">
+        <button id="btnRetry" class="btn btn-primary">もう一度</button>
+        <button id="btnToTitle" class="btn btn-ghost">タイトルへ</button>
+      </div>
+      <p class="bday-note"><span>このゲームの作成者の誕生日は12月24日です！</span><span>ぜひおめでとうをください！</span></p>
+      <input id="bdayName" class="bday-name" type="text" maxlength="20" placeholder="名前（なくてもOK）" autocomplete="nickname" aria-label="あなたの名前（なくてもOK）">
+      <button id="btnBday" class="btn btn-bday">誕生日おめでとう！</button>
+      <div id="bdayCount" class="bday-count" hidden>
+        <span id="bdayPeople"></span>
+        <span id="bdayTotal"></span>
+        <small id="bdayNote"></small>
+      </div>
+    </div>
+  </section>
+
+  <div id="scare" aria-hidden="true"><img id="scareImg" alt=""><p class="scare-go"><span class="go-main">GAME OVER</span><span class="go-sub">You should not have knocked.</span></p></div>
+  <div id="fade"></div>
+
+  <script src="js/three.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/scare-sound.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/counter.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
