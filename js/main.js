@@ -1191,7 +1191,7 @@
   // スマホ・タブレットでは、結果カードの中で直接入力しない（キーボードで画面がずれたり、拡大されたりするため）。
   // 名前の欄を押すと、画面の上に専用の入力欄を出す
   const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
-  if (coarse) {
+  if (coarse && $('nameSheet') && $('nameInput') && $('nameOk')) {   // HTMLが古いとき（入力欄がない）は、今までどおりカードで直接入力
     const bn = $('bdayName'), sheet = $('nameSheet'), ni = $('nameInput');
     bn.readOnly = true; bn.setAttribute('inputmode', 'none');
     const openSheet = e => {
