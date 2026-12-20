@@ -74,8 +74,18 @@
   function duck(level, time = 0.4) { if (ok()) bgmBus.gain.setTargetAtTime(BGM_VOL * level, now(), time / 3); }
 
   /* ---- ささやき声（ファイル） ---- */
-  let whisperEl = null, whisperOk = null;
+  let whisperEl = null, whisperOk = null, whisperBuf = null, whisperFetching = false;
+  // 公開ページ（https）では、声を効果音と同じ仕組みで読みこんでおく。
+  // iPhone は、タップしていない瞬間にふつうの音声ファイルを鳴らせないことがあるため
+  function loadWhisperBuf() {
+    if (whisperBuf || whisperFetching || !ctx || !/^https?:/.test(location.protocol) || !window.fetch) return;
+    whisperFetching = true;
+    fetch('audio/merry-christmas.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject())
+      .then(ab => new Promise((res, rej) => { const p = ctx.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); }))
+      .then(b => { whisperBuf = b; }).catch(() => {}).finally(() => { whisperFetching = false; });
+  }
   function prepWhisper() {
+    loadWhisperBuf();
     if (whisperEl) return;
     whisperEl = new Audio('audio/merry-christmas.mp3');
     whisperEl.preload = 'auto'; whisperEl.volume = 1;
@@ -151,11 +161,19 @@
     whoosh() { noise(0.45, { vol: 0.08, type: 'bandpass', f: 900, q: 0.8, attack: 0.15 }); },
     clear() { [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => bell(f, i * 0.12, 0.08, 1.4)); },
     fail() { [392, 370, 349, 330].forEach((f, i) => tone(f, 0.4, { type: 'triangle', vol: 0.09, when: i * 0.22 })); },
-    whisperDur() { return whisperOk && whisperEl && isFinite(whisperEl.duration) ? whisperEl.duration : 1.4; },
+    whisperDur() { if (whisperBuf) return whisperBuf.duration; return whisperOk && whisperEl && isFinite(whisperEl.duration) ? whisperEl.duration : 1.4; },
     // 最後のささやき。ファイルが再生できたら true
     whisper() {
       prepWhisper();
-      if (whisperOk === false || muted) return Promise.resolve(false);
+      if (muted) return Promise.resolve(false);
+      if (whisperBuf && ok()) {
+        duck(0.25, 0.5);
+        const s = ctx.createBufferSource(), g = ctx.createGain();
+        s.buffer = whisperBuf; g.gain.value = 1; s.connect(g); g.connect(master); s.start();
+        setTimeout(() => duck(1, 1.5), whisperBuf.duration * 1000 + 100);
+        return Promise.resolve(true);
+      }
+      if (whisperOk === false) return Promise.resolve(false);
       duck(0.25, 0.5);
       whisperEl.currentTime = 0;
       const p = whisperEl.play();
@@ -184,5 +202,9 @@
       }
     }
   };
+  // iPhone では、アプリを切りかえたり画面を消したりすると音が止まったままになることがあるので、タップのたびに起こし直す
+  const wake = () => { if (ctx && ctx.state !== 'running') { try { ctx.resume(); } catch (e) {} } };
+  ['pointerdown', 'touchend', 'keydown'].forEach(ev => window.addEventListener(ev, wake, { passive: true, capture: true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
   window.SFX = A;
 })();
