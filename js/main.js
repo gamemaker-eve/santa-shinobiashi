@@ -223,6 +223,7 @@
   function showScreen(id) { ['captcha', 'title', 'howto', 'hud', 'result'].forEach(s => { $(s).hidden = s !== id; }); fitScreens(); }
   // 画面の中身がはみ出すときは、スクロールさせずに縮めて1画面に収める
   function fitScreens() {
+    if (World.typing && World.typing()) return;   // キーボードが出ているあいだは、カードの大きさを変えない
     const portrait = window.innerWidth < window.innerHeight;
     document.querySelectorAll('.screen:not([hidden]) .card, .screen:not([hidden]) .cap-box, .screen:not([hidden]) .title-wrap').forEach(el => {
       el.style.scale = ''; el.style.translate = '';
@@ -1187,6 +1188,29 @@
   try { $('bdayName').value = localStorage.getItem(NAME_KEY) || ''; } catch (e) { }
   $('bdayName').addEventListener('change', () => { try { localStorage.setItem(NAME_KEY, cleanName($('bdayName').value)); } catch (e) { } });
   $('bdayName').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnBday').click(); });
+  // スマホ・タブレットでは、結果カードの中で直接入力しない（キーボードで画面がずれたり、拡大されたりするため）。
+  // 名前の欄を押すと、画面の上に専用の入力欄を出す
+  const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  if (coarse) {
+    const bn = $('bdayName'), sheet = $('nameSheet'), ni = $('nameInput');
+    bn.readOnly = true; bn.setAttribute('inputmode', 'none');
+    const openSheet = e => {
+      if (e) e.preventDefault();
+      ni.value = bn.value; sheet.hidden = false;
+      ni.focus();   // タップした流れの中で入力欄にフォーカス（iPhoneでキーボードを出すため）
+    };
+    const closeSheet = () => {
+      if (sheet.hidden) return;
+      bn.value = cleanName(ni.value);
+      try { localStorage.setItem(NAME_KEY, bn.value); } catch (e) { }
+      sheet.hidden = true; ni.blur();
+    };
+    bn.addEventListener('click', openSheet);
+    bn.addEventListener('focus', () => bn.blur());
+    $('nameOk').addEventListener('click', closeSheet);
+    ni.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); closeSheet(); } });
+    sheet.addEventListener('pointerdown', e => { if (e.target === sheet) closeSheet(); });
+  }
 
   $('btnBday').addEventListener('click', async (e) => {
     SFX.init(); SFX.pop();
@@ -1241,6 +1265,15 @@
   document.addEventListener('selectstart', e => { if (!isField(e.target)) e.preventDefault(); });
   ['copy', 'cut'].forEach(ev => document.addEventListener(ev, e => { if (!isField(e.target)) e.preventDefault(); }));
   document.addEventListener('dragstart', e => e.preventDefault());
+  // 入力が終わって（キーボードが閉じて）から、画面の大きさを合わせ直す
+  document.addEventListener('focusout', e => {
+    if (!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+    setTimeout(() => {
+      if (World.typing()) return;
+      window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0;   // iPhone で画面が上にずれたまま残らないように
+      World.resize(); fitScreens();
+    }, 350);
+  });
   // 画面の向きが変わったら、ゲーム画面とカードの大きさを合わせ直す
   const refit = () => { World.resize(); fitScreens(); };
   window.addEventListener('orientationchange', () => setTimeout(refit, 250));
